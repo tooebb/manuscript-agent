@@ -1,0 +1,36 @@
+# OS / editor
+.DS_Store
+.vscode/
+.idea/
+*.iml
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+
+# Secrets / local config
+.env
+.env.*
+!.env.example
+
+# Local tools (portable JDK)
+tools/
+
+# Logs / runtime data
+logs/
+data/
+work/
+backend/data/
+backend/target/
+*.log
+
+# Generated eval output
+eval/out/
+
+# Personal application materials (keep out of the public portfolio repo)
+软所_全栈.jpg
+docs/RESUME.md
+docs/INTERVIEW.md

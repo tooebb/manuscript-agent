@@ -1,0 +1,49 @@
+{
+  "name": "fixture_02_edge",
+  "layout": "edge",
+  "front": {
+    "title": "基于多模态文档解析的期刊 XML 自动生成",
+    "title_en": "Automatic Journal XML Generation via Multimodal Document Parsing",
+    "authors": [
+      {"name": "欧阳明", "aff_ids": ["aff-1", "aff-2"], "corresponding": true},
+      {"name": "Anna Smith", "aff_ids": ["aff-2"], "corresponding": false},
+      {"name": "陈晨", "aff_ids": ["aff-1"], "corresponding": false}
+    ],
+    "affiliations": [
+      {"id": "aff-1", "text": "中国科学院软件研究所，北京 100190"},
+      {"id": "aff-2", "text": "加州大学洛杉矶分校，美国洛杉矶 90095"}
+    ],
+    "abstract": "期刊排版系统需要将作者提交的 Word 稿件转换为结构化 XML，但稿件版式差异大、表格与公式混排普遍，传统规则方法难以覆盖。本文提出一种多模态文档解析与结构化生成方法，将段落、表格、上标单位和公式标记统一建模，并通过大语言模型完成题录抽取与字段校验。在包含表格题名、双语摘要和公式的稿件上，该方法能够稳定生成符合期刊规范的 XML 子集。",
+    "abstract_en": "Journal typesetting systems need to convert author-submitted Word manuscripts into structured XML, but layout variation, tables, and formulas make rule-based methods brittle. This paper proposes a multimodal document parsing and structured generation method that models paragraphs, tables, superscript affiliations, and formula markers uniformly, and uses a large language model for metadata extraction and field validation. On manuscripts with table-based titles, bilingual abstracts, and formulas, the method stably generates a journal-conformant XML subset.",
+    "keywords": ["多模态解析", "XML 生成", "表格题名", "公式标记"],
+    "keywords_en": ["multimodal parsing", "XML generation", "table title", "formula marker"],
+    "doi": "10.1234/jdemo.2026.002",
+    "corresponding_author": "欧阳明",
+    "received_date": "2026-10-01",
+    "accepted_date": "2026-11-20",
+    "article_type": "research-article"
+  },
+  "references": [
+    {
+      "id": "ref-1",
+      "text": "[1] 欧阳明, 陈晨. 期刊 XML 结构化加工实践[J]. 中国科技期刊研究, 2025, 36(4): 401-410.",
+      "year": "2025",
+      "doi": "10.11946/cjstp.20250401",
+      "first_author": "欧阳明"
+    },
+    {
+      "id": "ref-2",
+      "text": "[2] SMITH A, JONES B. Multimodal document understanding for publishing[J]. Journal of Document Engineering, 2024, 18(3): 77-95.",
+      "year": "2024",
+      "doi": "10.5555/jde.2024.18.3.77",
+      "first_author": "SMITH A"
+    },
+    {
+      "id": "ref-3",
+      "text": "[3] 李雷, 韩梅. 科技论文公式排版与转换技术综述[J]. 编辑学报, 2023, 35(2): 150-158.",
+      "year": "2023",
+      "doi": "10.16811/j.cnki.1001-4314.2023.02.008",
+      "first_author": "李雷"
+    }
+  ]
+}

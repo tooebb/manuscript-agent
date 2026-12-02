@@ -1,0 +1,48 @@
+{
+  "name": "fixture_03_refs",
+  "layout": "refs",
+  "front": {
+    "title": "期刊稿件参考文献自动校对规则研究",
+    "title_en": "Rule-Based Automatic Proofreading of Journal References",
+    "authors": [
+      {"name": "赵敏", "aff_ids": ["aff-1"], "corresponding": true},
+      {"name": "周涛", "aff_ids": ["aff-2"], "corresponding": false}
+    ],
+    "affiliations": [
+      {"id": "aff-1", "text": "中国科学院文献情报中心，北京 100190"},
+      {"id": "aff-2", "text": "清华大学计算机科学与技术系，北京 100084"}
+    ],
+    "abstract": "参考文献校对是期刊加工中最耗时的人工环节之一。本文设计了一套面向期刊稿件的参考文献自动校对规则，覆盖编号连续性、重复条目、年份缺失和 DOI 格式等常见问题，并将规则引擎接入稿件结构化工作流。实验表明，该规则集能够在不依赖外部数据库的情况下发现多数格式类错误，为人工校对提供可解释的提示。",
+    "abstract_en": "Reference proofreading is one of the most time-consuming manual steps in journal production. This paper designs a rule-based proofreading method for journal references, covering numbering continuity, duplicate entries, missing years, and DOI format issues, and integrates the rule engine into a manuscript structuring workflow. Experiments show that the rules detect most format-level errors without external databases and provide interpretable hints for manual proofreading.",
+    "keywords": ["参考文献校对", "规则引擎", "期刊加工", "质量控制"],
+    "keywords_en": ["reference proofreading", "rule engine", "journal production", "quality control"],
+    "doi": "10.1234/jdemo.2026.003",
+    "corresponding_author": "赵敏",
+    "received_date": "2026-08-15",
+    "accepted_date": "2026-10-30",
+    "article_type": "research-article"
+  },
+  "references": [
+    {
+      "id": "ref-1",
+      "text": "[1] 赵敏, 周涛. 期刊参考文献格式自动检查研究[J]. 出版科学, 2025, 33(1): 88-96.",
+      "year": "2025",
+      "doi": "10.3969/j.issn.1009-5853.2025.01.012",
+      "first_author": "赵敏"
+    },
+    {
+      "id": "ref-2",
+      "text": "[2] 赵敏, 周涛. 期刊参考文献格式自动检查研究[J]. 出版科学, 2025, 33(1): 88-96.",
+      "year": "2025",
+      "doi": null,
+      "first_author": "赵敏"
+    },
+    {
+      "id": "ref-3",
+      "text": "[4] 孙悦. 科技期刊 XML 一体化生产流程[J]. 科技与出版, 2024(6): 55-62.",
+      "year": "2024",
+      "doi": null,
+      "first_author": "孙悦"
+    }
+  ]
+}
