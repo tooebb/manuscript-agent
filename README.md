@@ -4,13 +4,13 @@
 ![Python](https://img.shields.io/badge/Python-3.13-1f5a4a)
 [![License: MIT](https://img.shields.io/badge/License-MIT-b23a22.svg)](LICENSE)
 
-Word 稿件 → 结构化题录 JSON → JATS 子集 XML 的可观测工作流 demo。
+Word 稿件 → 结构化题录 JSON → JATS 子集 XML 的可观测工作流。
 
-面向「期刊排版系统 / Agent 方向」全栈岗位：**Spring Boot 负责任务编排、存储与 API，Python 负责 docx 解析、LLM 抽取、规则校验与 XML 生成，前端提供上传、工作流时间线、字段复核和 XML 下载。**
+**Spring Boot 负责任务编排、存储与 API，Python 负责 docx 解析、LLM 抽取、规则校验与 XML 生成，前端提供上传、工作流时间线、字段复核和 XML 下载。**
 
-> 设计范围与取舍见 [SPEC.md](SPEC.md)。一天竖切版本，重点是把一条真实链路跑通并能讲清楚，而不是做完整排版系统。
+> 设计范围与取舍见 [SPEC.md](SPEC.md)。当前版本聚焦一条完整链路，而不是做完整排版系统。
 
-## 演示什么
+## 核心能力
 
 - 上传 `.docx`，异步跑 6 个节点：`parse → chunk → extract → validate → proofread → to_xml`
 - 每个节点有独立状态、耗时、meta 和日志，前端轮询展示
@@ -22,6 +22,12 @@ Word 稿件 → 结构化题录 JSON → JATS 子集 XML 的可观测工作流 d
 ## 界面
 
 启动后打开 <http://localhost:18080/?v=20261202-8>。页面标题为「Word 稿件转 XML」：左侧是上传与任务档案，可以直接把 `.docx` 拖进上传区，松开后自动开始处理；右侧用三个 tab 展示六节点时间线、抽取字段、校对问题与 XML 预览。任务完成后可下载 XML 或标记“确认无误”。
+
+![抽取结果：标题、作者、单位、摘要、关键词和置信度](docs/screenshots/overview.png)
+
+| 六节点工作流 | 规则校对与 JATS XML |
+| --- | --- |
+| ![六节点工作流](docs/screenshots/workflow.png) | ![规则校对与 JATS XML](docs/screenshots/proofread.png) |
 
 ## 架构
 
@@ -36,7 +42,7 @@ flowchart LR
   SVC -->|meta / log / result| API
 ```
 
-**为什么拆成 Spring Boot + Python**：JD 要求 Java/Spring Boot API、文件处理、数据存储、前后端联调；文档解析、LLM 调用、XML 处理在 Python 更顺手。两侧用 CLI + 文件契约解耦，一天内不需要引入队列或微服务，失败也能精确定位到节点。
+**为什么拆成 Spring Boot + Python**：Java 侧负责 API、文件处理、数据存储和前后端联调；文档解析、LLM 调用、XML 处理在 Python 更顺手。两侧用 CLI + 文件契约解耦，当前规模不需要引入队列或微服务，失败也能精确定位到节点。
 
 ## 快速开始
 
@@ -67,7 +73,7 @@ python fixtures/make_fixtures.py
 
 ### 2. 配置 LLM（二选一）
 
-**A. 真实抽取（推荐，用于简历指标）**
+**A. 真实抽取（推荐，用于真实指标）**
 
 ```bash
 cp .env.example .env
@@ -76,7 +82,7 @@ cp .env.example .env
 
 `.env` 已被 `.gitignore` 忽略，不要提交。
 
-**B. Mock 模式（没有 key 也能演示全链路）**
+**B. Mock 模式（没有 key 也能跑通全链路）**
 
 启动后端时指定一个标准答案 JSON：
 
@@ -195,9 +201,9 @@ PYTHONPATH=agent .venv/Scripts/python.exe -m pytest agent/tests -q
 - **文件契约而不是函数调用**：Java 和 Python 通过 JSON 文件 + 退出码通信，节点可单独运行、可替换、日志天然落盘。
 - **schema + 业务规则双层校验**：Pydantic 保证结构，validator 保证期刊语义（作者-单位引用、source_map 不越界等）；错误会回填提示词重试。
 - **source_map 可追溯**：模型必须给出字段对应的段落 index，校验时与 parsed.json 对齐，降低“看起来对但来源不明”的风险。
-- **人工复核不可省**：LLM 抽取不是 100% 可靠，前端保留确认按钮，把 demo 定位为“人机协同”而不是“全自动”。
-- **JATS 子集而非全量**：一天内保证核心题录与参考文献映射正确、XML well-formed；不做 DTD 全量校验。
-- **没有引入 LangChain**：直接调用 OpenAI 兼容接口，工作流和重试逻辑透明，便于面试时讲清楚每一步。
+- **人工复核不可省**：LLM 抽取不是 100% 可靠，前端保留确认按钮，把工具定位为“人机协同”而不是“全自动”。
+- **JATS 子集而非全量**：优先保证核心题录与参考文献映射正确、XML well-formed；不做 DTD 全量校验。
+- **没有引入 LangChain**：直接调用 OpenAI 兼容接口，工作流和重试逻辑保持透明，便于逐节点调试和定位问题。
 
 ## 已知限制
 
@@ -216,7 +222,7 @@ agent/        Python 解析 / 抽取 / 校验 / 校对 / XML + pytest
 backend/      Spring Boot 4.2 API、H2、静态前端
 fixtures/     truth JSON、docx 生成脚本、生成样本
 eval/         评测脚本与报告
-docs/         真实评测、人工验收清单、简历项目描述
+docs/         真实评测、人工验收清单
 SPEC.md       范围、架构、节点契约、验收标准
 CLAUDE.md     仓库协作约定
 ```
