@@ -1,5 +1,10 @@
 # Manuscript Agent
 
+[![CI](https://github.com/tooebb/manuscript-agent/actions/workflows/ci.yml/badge.svg)](https://github.com/tooebb/manuscript-agent/actions/workflows/ci.yml)
+![Java](https://img.shields.io/badge/Java-21-1f5a4a)
+![Python](https://img.shields.io/badge/Python-3.13-1f5a4a)
+[![License: MIT](https://img.shields.io/badge/License-MIT-b23a22.svg)](LICENSE)
+
 Word 稿件 → 结构化题录 JSON → JATS 子集 XML 的可观测工作流 demo。
 
 面向「期刊排版系统 / Agent 方向」全栈岗位：**Spring Boot 负责任务编排、存储与 API，Python 负责 docx 解析、LLM 抽取、规则校验与 XML 生成，前端提供上传、工作流时间线、字段复核和 XML 下载。**
