@@ -1,7 +1,7 @@
 # 人工验收清单
 
 > 目标：用 5–10 分钟确认页面、真实抽取、校对、XML 和人工复核都正常。
-> 当前服务地址：<http://localhost:18080/?v=20261201-2>（不是 8080；带版本参数可绕过旧缓存）。
+> 当前服务地址：<http://localhost:18080/?v=20261202-8>（不是 8080；带版本参数可绕过旧缓存）。
 
 ## 0. 为什么外部浏览器打不开
 
@@ -29,19 +29,19 @@ java -jar target/manuscript-agent-0.0.1-SNAPSHOT.jar --server.port=18080
 
 ## 1. 打开首页
 
-- 访问 <http://localhost:18080/?v=20261201-2>
+- 访问 <http://localhost:18080/?v=20261202-8>
 - 预期：
-  - 顶部标题 `稿件工坊`
+  - 顶部标题 `Word 稿件转 XML`
   - 左侧“投递稿件”“任务档案”
   - 右侧“等待一份稿件”
-  - 页脚有 `UI V2`
+  - 页脚有 `UI V8`
   - 任务列表里能看到之前跑过的任务（H2 持久化）
 
 ## 2. 上传常规样本 fixture_01
 
 文件：`fixtures/generated/fixture_01_simple.docx`
 
-步骤：选择文件 → 点“开始处理”。
+步骤：选择文件 → 点“开始处理”；或直接把文件从资源管理器拖进上传区，松开后自动上传。
 
 预期：
 
@@ -58,6 +58,16 @@ java -jar target/manuscript-agent-0.0.1-SNAPSHOT.jar --server.port=18080
 5. 校对问题：`没有发现校对问题。`
 6. XML 预览：以 `<article ...>` 开头，含 `article-title`、`contrib`、`ref`
 7. “下载 XML”可下载 `article.xml`，浏览器能打开且无报错
+
+## 2.1 拖拽上传
+
+- 从资源管理器把 `fixtures/generated/fixture_01_simple.docx` 拖到左侧上传区
+- 预期：
+  - 拖入时上传区边框变实线、高亮，文案变为 `松开即可上传`
+  - 松开后显示文件名和大小，并自动创建任务
+  - 不需要再点“开始处理”
+- 再拖一个 `.txt` 进去：
+  - 预期：toast 提示 `只支持 .docx 文件`，不会创建任务
 
 ## 3. 看节点日志
 

@@ -4,15 +4,15 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f3eee4">
-  <title>Manuscript Agent · Word 稿件结构化</title>
-  <link rel="stylesheet" href="/app.css?v=20261201-2">
+  <title>Word 稿件转 XML · 稿件结构化</title>
+  <link rel="stylesheet" href="/app.css?v=20261202-8">
 </head>
 <body>
 <div class="page">
   <header class="masthead">
     <div>
       <p class="kicker"><span class="kicker-mark">✦</span> JOURNAL PRODUCTION / AGENT WORKBENCH</p>
-      <h1>稿件工坊<span class="dot">.</span></h1>
+      <h1>Word 稿件转 XML<span class="dot">.</span></h1>
       <p class="lede">把一份 Word 稿件拆成六个可观测节点：解析、分块、LLM 抽取、Schema 校验、规则校对、JATS XML。每一步都留下状态、耗时与日志。</p>
     </div>
     <div class="masthead-side" aria-label="技术栈">
@@ -33,11 +33,11 @@
         <div class="card-label"><span>01</span> 投递稿件</div>
         <h2 id="upload-title">上传 Word 稿件</h2>
         <form id="upload-form">
-          <label class="drop" id="drop">
+          <label class="drop" id="drop" for="file">
             <input type="file" id="file" accept=".docx" class="sr-only">
             <span class="drop-icon" aria-hidden="true">↥</span>
-            <strong>选择 .docx 文件</strong>
-            <span id="file-name">支持 20 MB 以内，建议先用 fixtures/generated 下的样本</span>
+            <strong id="drop-title">拖入 .docx，或点击选择</strong>
+            <span id="file-name">松开即上传 · 支持 20 MB 以内</span>
           </label>
           <button type="submit" id="upload-btn" class="primary">开始处理 →</button>
         </form>
@@ -79,34 +79,49 @@
           </div>
           <p id="job-error" class="job-error" role="alert" hidden></p>
 
-          <div class="section">
-            <div class="section-head">
-              <div class="section-title"><span class="section-index">01</span><h3>工作流</h3></div>
-              <span class="muted mono" id="job-updated"></span>
-            </div>
-            <ol class="timeline" id="timeline"></ol>
+          <div class="detail-tabs" role="tablist" aria-label="稿件详情">
+            <button type="button" class="tab is-active" role="tab" id="tab-workflow"
+                    aria-selected="true" aria-controls="panel-workflow" data-tab="workflow">01 工作流</button>
+            <button type="button" class="tab" role="tab" id="tab-fields"
+                    aria-selected="false" aria-controls="panel-fields" data-tab="fields">02 抽取结果</button>
+            <button type="button" class="tab" role="tab" id="tab-artifact"
+                    aria-selected="false" aria-controls="panel-artifact" data-tab="artifact">03 校对与 XML</button>
           </div>
 
-          <div class="section">
-            <div class="section-head">
-              <div class="section-title"><span class="section-index">02</span><h3>抽取结果</h3></div>
-            </div>
-            <p class="source-map" id="source-map"></p>
-            <div id="front"></div>
-          </div>
-
-          <div class="section">
-            <div class="section-head">
-              <div class="section-title"><span class="section-index">03</span><h3>校对与 XML</h3></div>
-            </div>
-            <div class="split">
-              <div class="pane">
-                <div class="pane-head"><span>PROOFREAD</span><span>RULES</span></div>
-                <div id="issues" class="muted">等待校对…</div>
+          <div id="panel-workflow" class="tab-panel" role="tabpanel" aria-labelledby="tab-workflow">
+            <div class="section section-workflow">
+              <div class="section-head">
+                <div class="section-title"><span class="section-index">01</span><h3>工作流</h3></div>
+                <span class="muted mono" id="job-updated"></span>
               </div>
-              <div class="pane xml-pane">
-                <div class="pane-head"><span>article.xml</span><span>JATS 1.3</span></div>
-                <pre id="xml-content" class="xml">等待生成…</pre>
+              <ol class="timeline" id="timeline"></ol>
+            </div>
+          </div>
+
+          <div id="panel-fields" class="tab-panel" role="tabpanel" aria-labelledby="tab-fields" hidden>
+            <div class="section section-fields">
+              <div class="section-head">
+                <div class="section-title"><span class="section-index">02</span><h3>抽取结果</h3></div>
+              </div>
+              <p class="source-map" id="source-map"></p>
+              <div id="front"></div>
+            </div>
+          </div>
+
+          <div id="panel-artifact" class="tab-panel" role="tabpanel" aria-labelledby="tab-artifact" hidden>
+            <div class="section section-artifact">
+              <div class="section-head">
+                <div class="section-title"><span class="section-index">03</span><h3>校对与 XML</h3></div>
+              </div>
+              <div class="split">
+                <div class="pane">
+                  <div class="pane-head"><span>PROOFREAD</span><span>RULES</span></div>
+                  <div id="issues" class="muted">等待校对…</div>
+                </div>
+                <div class="pane xml-pane">
+                  <div class="pane-head"><span>article.xml</span><span>JATS 1.3</span></div>
+                  <pre id="xml-content" class="xml">等待生成…</pre>
+                </div>
               </div>
             </div>
           </div>
@@ -116,7 +131,7 @@
   </div>
 
   <footer class="footer">
-    <span>MANUSCRIPT AGENT · 2026 · UI V2</span>
+    <span>MANUSCRIPT AGENT · 2026 · UI V8</span>
     <span>SPRING BOOT 4.2 / PYTHON 3.13 / JATS 1.3</span>
   </footer>
 </div>
@@ -130,6 +145,6 @@
   <pre id="log-content"></pre>
 </dialog>
 
-<script src="/app.js?v=20261201-2" defer></script>
+<script src="/app.js?v=20261202-8" defer></script>
 </body>
 </html>

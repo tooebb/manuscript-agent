@@ -7,8 +7,11 @@ const NODE_LABELS = {
   to_xml: '生成 XML'
 };
 
-const state = { currentJobId: null, timer: null, polling: false, xmlJobId: null };
+const state = { currentJobId: null, timer: null, polling: false, uploading: false, xmlJobId: null };
 const $ = (selector) => document.querySelector(selector);
+const MAX_FILE_BYTES = 20 * 1024 * 1024;
+const FILE_HINT = '松开即上传 · 支持 20 MB 以内';
+const DROP_TITLE = '拖入 .docx，或点击选择';
 
 function escapeHtml(value) {
   return String(value ?? '').replace(/[&<>"']/g, (ch) => ({
@@ -68,14 +71,36 @@ async function api(path, options) {
 }
 
 const fileInput = $('#file');
-fileInput.addEventListener('change', () => {
-  $('#file-name').textContent = fileInput.files[0]?.name || '支持 20 MB 以内…';
-});
+const dropZone = $('#drop');
+const dropTitle = $('#drop-title');
 
-$('#upload-form').addEventListener('submit', async (event) => {
-  event.preventDefault();
-  const file = fileInput.files[0];
-  if (!file) { toast('请选择 .docx 文件'); return; }
+function formatFileSize(bytes) {
+  if (bytes >= 1024 * 1024) return `${(bytes / 1024 / 1024).toFixed(1)} MB`;
+  return `${Math.max(1, Math.round(bytes / 1024))} KB`;
+}
+
+function validateFile(file) {
+  if (!file) return '请选择 .docx 文件';
+  if (!/\.docx$/i.test(file.name || '')) return '只支持 .docx 文件';
+  if (file.size > MAX_FILE_BYTES) return '文件不能超过 20 MB';
+  return '';
+}
+
+function showFileName(file) {
+  $('#file-name').textContent = file ? `${file.name} · ${formatFileSize(file.size)}` : FILE_HINT;
+}
+
+async function uploadFile(file) {
+  if (state.uploading) {
+    toast('正在上传，请稍候');
+    return;
+  }
+  const invalid = validateFile(file);
+  if (invalid) {
+    toast(invalid);
+    return;
+  }
+  state.uploading = true;
   const button = $('#upload-btn');
   button.disabled = true;
   button.textContent = '上传中…';
@@ -85,16 +110,110 @@ $('#upload-form').addEventListener('submit', async (event) => {
     const response = await api('/api/jobs', { method: 'POST', body: form });
     const job = await response.json();
     fileInput.value = '';
-    $('#file-name').textContent = '支持 20 MB 以内，建议先用 fixtures/generated 下的样本';
+    showFileName(null);
     await loadJobs();
     await selectJob(job.id);
     toast('任务已创建');
   } catch (error) {
     toast(error.message);
   } finally {
+    state.uploading = false;
     button.disabled = false;
     button.textContent = '开始处理 →';
   }
+}
+
+fileInput.addEventListener('change', () => {
+  const file = fileInput.files[0];
+  const invalid = validateFile(file);
+  if (file && invalid) {
+    fileInput.value = '';
+    showFileName(null);
+    toast(invalid);
+    return;
+  }
+  showFileName(file);
+});
+
+$('#upload-form').addEventListener('submit', (event) => {
+  event.preventDefault();
+  uploadFile(fileInput.files[0]);
+});
+
+// Dropping a file anywhere in the label should upload it directly, not just
+// select it. Use a depth counter because dragleave fires when crossing children.
+let dragDepth = 0;
+function setDragState(active) {
+  dropZone.classList.toggle('is-dragover', active);
+  dropTitle.textContent = active ? '松开即可上传' : DROP_TITLE;
+}
+
+dropZone.addEventListener('dragenter', (event) => {
+  event.preventDefault();
+  event.stopPropagation();
+  dragDepth += 1;
+  setDragState(true);
+});
+
+dropZone.addEventListener('dragover', (event) => {
+  event.preventDefault();
+  event.stopPropagation();
+  if (event.dataTransfer) event.dataTransfer.dropEffect = 'copy';
+  setDragState(true);
+});
+
+dropZone.addEventListener('dragleave', (event) => {
+  event.preventDefault();
+  event.stopPropagation();
+  dragDepth = Math.max(0, dragDepth - 1);
+  if (!dragDepth) setDragState(false);
+});
+
+dropZone.addEventListener('drop', (event) => {
+  event.preventDefault();
+  event.stopPropagation();
+  dragDepth = 0;
+  setDragState(false);
+  const files = [...(event.dataTransfer?.files || [])];
+  if (!files.length) {
+    toast('没有读到文件，请重试');
+    return;
+  }
+  if (files.length > 1) {
+    toast('一次只能上传一份稿件');
+    return;
+  }
+  const file = files[0];
+  const invalid = validateFile(file);
+  if (invalid) {
+    toast(invalid);
+    return;
+  }
+  try {
+    const transfer = new DataTransfer();
+    transfer.items.add(file);
+    fileInput.files = transfer.files;
+  } catch {}
+  showFileName(file);
+  uploadFile(file);
+});
+
+// Without this, dropping outside the upload label makes the browser navigate
+// away and open the local file.
+window.addEventListener('dragover', (event) => event.preventDefault());
+window.addEventListener('drop', (event) => {
+  dragDepth = 0;
+  setDragState(false);
+  if (event.target.closest?.('#drop')) return;
+  event.preventDefault();
+  toast('请把 .docx 文件拖到上传区域');
+});
+
+// Also clear the highlight when the pointer leaves the window entirely.
+document.addEventListener('dragleave', (event) => {
+  if (event.relatedTarget) return;
+  dragDepth = 0;
+  setDragState(false);
 });
 
 async function loadJobs() {
@@ -138,6 +257,36 @@ async function selectJob(id) {
   startPolling();
   await loadJobs();
 }
+
+const TABS = ['workflow', 'fields', 'artifact'];
+
+function setTab(name, focus = false) {
+  document.querySelectorAll('.tab').forEach((button) => {
+    const active = button.dataset.tab === name;
+    button.classList.toggle('is-active', active);
+    button.setAttribute('aria-selected', String(active));
+    if (active && focus) button.focus();
+  });
+  TABS.forEach((key) => {
+    const panel = document.getElementById(`panel-${key}`);
+    if (panel) panel.hidden = key !== name;
+  });
+}
+
+document.querySelector('.detail-tabs')?.addEventListener('click', (event) => {
+  const button = event.target.closest('[data-tab]');
+  if (button) setTab(button.dataset.tab);
+});
+
+document.querySelector('.detail-tabs')?.addEventListener('keydown', (event) => {
+  if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+  const tabs = [...document.querySelectorAll('.tab')];
+  const current = tabs.findIndex((tab) => tab.classList.contains('is-active'));
+  const offset = event.key === 'ArrowRight' ? 1 : -1;
+  const next = (current + offset + tabs.length) % tabs.length;
+  event.preventDefault();
+  setTab(tabs[next].dataset.tab, true);
+});
 
 async function refreshDetail() {
   if (!state.currentJobId) return null;
