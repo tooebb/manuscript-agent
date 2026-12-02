@@ -1,6 +1,5 @@
 # Manuscript Agent
 
-[![CI](https://github.com/tooebb/manuscript-agent/actions/workflows/ci.yml/badge.svg)](https://github.com/tooebb/manuscript-agent/actions/workflows/ci.yml)
 ![Java](https://img.shields.io/badge/Java-21-1f5a4a)
 ![Python](https://img.shields.io/badge/Python-3.13-1f5a4a)
 [![License: MIT](https://img.shields.io/badge/License-MIT-b23a22.svg)](LICENSE)
@@ -20,11 +19,15 @@ Word 稿件 → 结构化题录 JSON → JATS 子集 XML 的可观测工作流 d
 - 生成带 JATS 1.3 命名空间的 XML 子集，输出前做 well-formed 检查
 - 人工复核：`SUCCEEDED → REVIEWED`
 
+## 界面
+
+启动后打开 <http://localhost:18080/?v=20261201-2>。左侧是上传与任务档案，右侧是六节点时间线、抽取字段、`source_map`、校对问题和 XML 预览；任务完成后可下载 XML 或标记“确认无误”。
+
 ## 架构
 
 ```mermaid
 flowchart LR
-  UI[静态前端<br/>index.html] -->|multipart / polling| API[Spring Boot 4.2<br/>JobController]
+  UI[静态前端<br/>index.html / app.css / app.js] -->|multipart / polling| API[Spring Boot 4.2<br/>JobController]
   API --> DB[(H2 file DB<br/>job / node_run)]
   API --> SVC[JobService<br/>线程池 + 顺序编排]
   SVC -->|ProcessBuilder| PY[Python sidecar<br/>python -m manuscript_agent]
